@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnkaDil Test Arayuzu</title>
+ <style>
+       * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Consolas, monospace;
+      /* Arka plan görselini buraya ekliyoruz */
+      background: url('pexels-artempodrez-7233362.jpg') no-repeat center center fixed;
+      
+      height: 100vh;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      /* Resmin üzerine okunabilirliği artırmak içi koyu bir katman */
+      background: rgba(20, 0, 25, 0.4); 
+    }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-bottom: 1px solid rgba(232, 121, 249, 0.3);
+      background: rgba(25, 0, 30, 0.7);
+      backdrop-filter: blur(10px); /* Cam efekti */
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      background: #a21caf; /* Koyu magenta/mor */
+      color: white;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.1s;
+    }
+    button:hover { 
+      background: #681d6e; 
+      transform: scale(1.02);
+    }
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.95fr;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .title {
+      font-size: 18px;
+      margin: 0 0 8px 0;
+      color: #1c0321; /* İnce açık mor başlıklar */
+    }
+    textarea, pre {
+      flex: 1;
+      margin: 0;
+      border: 1px solid rgba(232, 121, 249, 0.3);
+      border-radius: 12px;
+      background: rgba(15, 0, 20, 0.65);
+      backdrop-filter: blur(8px);
+      color: #fbcfe8;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.55;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      transition: border-color 0.2s;
+    }
+    textarea { resize: none; outline: none; }
+    textarea:focus {
+      border-color: rgba(232, 121, 249, 0.8);
+    }
+    .status {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(232, 121, 249, 0.3);
+      background: rgba(135, 80, 146, 0.7);
+      backdrop-filter: blur(10px);
+      color: #e879f9;
+      font-size: 14px;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #c084fc;
+    }
+    .report {
+      border: 1px solid rgba(232, 121, 249, 0.3);
+      border-radius: 12px;
+      background: rgba(15, 0, 20, 0.65);
+      backdrop-filter: blur(8px);
+      color: #fbcfe8;
+      padding: 14px;
+      overflow: auto;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .report h3 {
+      margin: 14px 0 6px 0;
+      font-size: 16px;
+      color: #f0abfc;
+    }
+    .report h3:first-child { margin-top: 0; }
+    .report code {
+      background: rgba(45, 0, 50, 0.8);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #8d5c79;
+      border: 1px solid rgba(232, 121, 249, 0.2);
+    }
+    .report ul {
+      margin: 6px 0 10px 18px;
+      padding: 0;
+    }
+    .report table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 13px;
+    }
+    .report th, .report td {
+      border: 1px solid rgba(232, 121, 249, 0.3);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    @media (max-width: 1100px) {
+      .main { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button id="sampleBtn">Ornek Yukle</button>
+      <button id="helloBtn">Merhaba Dunya</button>
+      <button id="calcBtn">Hesap Makinesi</button>
+      <button id="fibBtn">Fibonacci</button>
+      <button id="reportBtn">Rapor Bilgisi</button>
+      <button id="runBtn">Calistir</button>
+      <button id="clearBtn">Temizle</button>
+      <button id="saveBtn">Kaydet</button>
+      <button id="openBtn">Dosya Ac</button>
+      <input id="fileInput" type="file" accept=".anka,.tr,.txt" hidden />
+    </div>
+
+    <div class="main">
+      <section class="panel">
+        <h2 class="title">Kod Alani</h2>
+        <textarea id="editor"></textarea>
+        <div class="hint">Bu test surumunde anahtar kelimeler ASCII: sayi, metin, mantiksal, yazdir, eger, degilse, iken, dogru, yanlis</div>
+      </section>
+
+      <section class="panel">
+        <h2 class="title">Cikti / Hata</h2>
+        <pre id="output"></pre>
+      </section>
+
+      <section class="panel">
+        <h2 class="title">Rapor ve Dil Bilgisi</h2>
+        <div class="report" id="reportPanel">
+          <h3>1. Kapak ve Giris</h3>
+          <div><strong>Dilin Adi:</strong> AnkaDil</div>
+          <div><strong>Tasarim Felsefesi:</strong> Python benzeri, okunabilir, Turkce anahtar kelimeli ve ogrenmesi kolay bir dil tasarlamak.</div>
+          <div><strong>Hedef Kitle:</strong> Ogrenciler, yeni baslayanlar ve temel algoritma ogrenmek isteyenler.</div>
+          <div><strong>Dilin Turu:</strong> Yorumlanan (interpreted) yapida, prosedurel agirlikli bir egitim dili.</div>
+
+          <h3>2. Sozdizimi ve Dil Bilgisi</h3>
+          <table>
+            <tr><th>Genel Dildeki Karsilik</th><th>AnkaDil</th></tr>
+            <tr><td>if</td><td>eger</td></tr>
+            <tr><td>else</td><td>degilse</td></tr>
+            <tr><td>while</td><td>iken</td></tr>
+            <tr><td>print</td><td>yazdir</td></tr>
+            <tr><td>true</td><td>dogru</td></tr>
+            <tr><td>false</td><td>yanlis</td></tr>
+          </table>
+          <div><strong>Veri Tipleri:</strong> <code>sayi</code>, <code>metin</code>, <code>mantiksal</code></div>
+          <div><strong>Operatorler:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code></div>
+          <h3>EBNF</h3>
+          <pre>program      -> statement* ;
+statement    -> varDecl | assign | printStmt | ifStmt | whileStmt | block ;
+varDecl      -> type IDENTIFIER "=" expression ";" ;
+assign       -> IDENTIFIER "=" expression ";" ;
+printStmt    -> "yazdir" "(" expression ")" ";" ;
+ifStmt       -> "eger" "(" expression ")" block ("degilse" block)? ;
+whileStmt    -> "iken" "(" expression ")" block ;
+block        -> "{" statement* "}" ;
+type         -> "sayi" | "metin" | "mantiksal" ;</pre>
+
+          <h3>3. Yorumlayici Mimarisi</h3>
+          <ul>
+            <li><strong>Sozcuk Analizi:</strong> Kod satirlari tokenlara ayrilir.</li>
+            <li><strong>Sozdizimi Analizi:</strong> Ifadeler ve komutlar kurallara gore ayrisir.</li>
+            <li><strong>Anlamsal Analiz:</strong> Tip uyumu ve tanimli degisken kontrolu yapilir.</li>
+            <li><strong>Kod Uretimi:</strong> Bu test surumunde dogrudan yorumlama yapilir; son hedef C++ motorudur.</li>
+          </ul>
+
+          <h3>4. Standart Kutuphane ve Girdi/Cikti</h3>
+          <div><strong>Ekrana Yazdirma:</strong> <code>yazdir("Merhaba Dunya");</code></div>
+          <div><strong>Kullanicidan Veri Alma:</strong> Planlanan komut: <code>oku(degisken);</code></div>
+          <div><strong>Dahili Fonksiyonlar:</strong> Sonraki surumde <code>uzunluk()</code>, <code>kok()</code>, <code>mutlak()</code> gibi fonksiyonlar eklenebilir.</div>
+
+          <h3>5. Ornek Kod Uygulamalari</h3>
+          <ul>
+            <li><strong>Merhaba Dunya</strong></li>
+            <li><strong>Hesap Makinesi</strong></li>
+            <li><strong>Fibonacci</strong></li>
+          </ul>
+
+          <h3>6. Gelistirme Ortami ve Araclar</h3>
+          <div><strong>Arayuz:</strong> HTML, CSS, JavaScript test arayuzu</div>
+          <div><strong>Hedef Motor:</strong> C++ ile yazilmis yorumlayici</div>
+          <div><strong>Kullanilan Yontem:</strong> Bu surumde ozgun parser mantigi, sonraki surumde C++ baglantisi</div>
+
+          <h3>7. Hata Yonetimi</h3>
+          <ul>
+            <li>Yanlis tip atamasi kontrol edilir.</li>
+            <li>Tanimsiz degisken kullanimi hata verir.</li>
+            <li>Mantiksal kosullar boolean olmak zorundadir.</li>
+            <li>Eksik suslu parantez icin hata mesaji verilir.</li>
+          </ul>
+
+          <h3>8. Sonuc ve Gelecek Calismalar</h3>
+          <ul>
+            <li>Su anki surum temel egitim ve test amaclidir.</li>
+            <li>Turkce karakterli tam anahtar kelimeler eklenecek.</li>
+            <li><code>oku()</code>, fonksiyon tanimi ve daha gelismis kutuphane destegi eklenecek.</li>
+            <li>HTML arayuz C++ yorumlayiciya baglanacak.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="status" id="status">Hazir.</div>
+  </div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const output = document.getElementById('output');
+    const statusBar = document.getElementById('status');
+    const fileInput = document.getElementById('fileInput');
+
+    function setStatus(text) {
+      statusBar.textContent = text;
+    }
+
+    function setSample() {
+      editor.value = `metin isim = "Ayse";
+yazdir("Merhaba " + isim);
+
+sayi i = 5;
+sayi toplam = 0;
+
+iken (i > 0) {
+    yazdir(i);
+    toplam = toplam + i;
+    i = i - 1;
+}
+
+yazdir("Toplam = " + toplam);
+
+mantiksal durum = dogru;
+
+eger (durum == dogru) {
+    yazdir("Program dogru calisti.");
+} 
+    degilse {
+    yazdir("Program yanlis calisti.");
+}`;
+      output.textContent = 'Ornek kod yuklendi.';
+      setStatus('Ornek kod hazir.');
+    }
+
+    function setHelloSample() {
+      editor.value = `metin mesaj = "Merhaba Dunya";
+yazdir(mesaj);`;
+      
+      setStatus('Merhaba Dunya hazir.');
+    }
+
+    function setCalcSample() {
+      editor.value = `sayi a = 12;
+sayi b = 4;
+yazdir("Toplam = " + (a + b));
+yazdir("Fark = " + (a - b));
+yazdir("Carpim = " + (a * b));
+yazdir("Bolum = " + (a / b));`;
+      
+      setStatus('Hesap makinesi hazir.');
+    }
+
+    function setFibSample() {
+      editor.value = `sayi a = 0;
+sayi b = 1;
+sayi sayac = 0;
+
+iken (sayac < 8) {
+    yazdir(a);
+    sayi gecici = a + b;
+    a = b;
+    b = gecici;
+    sayac = sayac + 1;
+}`;
+     
+      setStatus('Fibonacci hazir.');
+    }
+
+    function showReportInfo() {
+      output.textContent = 'Sag taraftaki Rapor ve Dil Bilgisi panelinde proje raporunda istenen basliklar bulunuyor.';
+      setStatus('Rapor bilgisi gosterildi.');
+    }
+
+    function clearAll() {
+      editor.value = '';
+      output.textContent = '';
+      setStatus('Temizlendi.');
+    }
+
+    function saveFile() {
+      const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ornek.anka';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus('Dosya kaydedildi.');
+    }
+
+    function openFile() {
+      fileInput.click();
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        editor.value = ev.target.result;
+        setStatus('Dosya acildi.');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    function normalizeLine(s) {
+      return s.trim();
+    }
+
+    function toJsExpr(expr, env) {
+      let js = expr.trim();
+      js = js.replace(/\bdogru\b/g, 'true');
+      js = js.replace(/\byanlis\b/g, 'false');
+
+      const names = Object.keys(env);
+      const values = Object.values(env);
+      try {
+        return Function(...names, `return (${js});`)(...values);
+      } catch {
+        throw new Error('Ifade cozumlenemedi: ' + expr);
+      }
+    }
+
+    function valueType(v) {
+      if (typeof v === 'number') return 'sayi';
+      if (typeof v === 'string') return 'metin';
+      if (typeof v === 'boolean') return 'mantiksal';
+      throw new Error('Desteklenmeyen veri tipi.');
+    }
+
+    function assertType(expected, actual, name) {
+      if (expected !== actual) {
+        throw new Error(`'${name}' degiskenine yanlis tip atandi. Beklenen ${expected}, gelen ${actual}.`);
+      }
+    }
+
+    function findBlock(lines, startIndex) {
+      let block = [];
+      let depth = 0;
+      let started = false;
+
+      for (let i = startIndex; i < lines.length; i++) {
+        const raw = lines[i];
+        const openCount = (raw.match(/{/g) || []).length;
+        const closeCount = (raw.match(/}/g) || []).length;
+
+        if (openCount > 0) {
+          depth += openCount;
+          if (!started) {
+            started = true;
+            continue;
+          }
+        }
+
+        if (closeCount > 0) {
+          depth -= closeCount;
+          if (depth <= 0) {
+            return { block, endIndex: i, endLine: raw.trim() };
+          }
+        }
+
+        if (started) block.push(raw);
+      }
+
+      throw new Error('Kapanis suslu parantezi eksik.');
+    }
+
+    function interpret(source) {
+      const lines = source.split('\n');
+      const env = {};
+      const types = {};
+      const out = [];
+
+      function runLines(chunk) {
+        for (let i = 0; i < chunk.length; i++) {
+          let line = normalizeLine(chunk[i]);
+          if (!line || line.startsWith('//')) continue;
+
+          let m;
+
+          m = line.match(/^(sayi|metin|mantiksal)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/);
+          if (m) {
+            const type = m[1];
+            const name = m[2];
+            const expr = m[3];
+            const value = toJsExpr(expr, env);
+            assertType(type, valueType(value), name);
+            env[name] = value;
+            types[name] = type;
+            continue;
+          }
+
+          m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/);
+          if (m) {
+            const name = m[1];
+            const expr = m[2];
+            if (!(name in env)) throw new Error(`'${name}' degiskeni tanimli degil.`);
+            const value = toJsExpr(expr, env);
+            assertType(types[name], valueType(value), name);
+            env[name] = value;
+            continue;
+          }
+
+          m = line.match(/^yazdir\s*\((.*)\)\s*;$/);
+          if (m) {
+            const value = toJsExpr(m[1], env);
+            out.push(String(value));
+            continue;
+          }
+
+          m = line.match(/^eger\s*\((.*)\)\s*\{$/);
+          if (m) {
+            const cond = toJsExpr(m[1], env);
+            if (typeof cond !== 'boolean') throw new Error('Kosul mantiksal olmalidir.');
+            const thenData = findBlock(chunk, i);
+            let jump = thenData.endIndex;
+            let elseData = null;
+
+            if (jump + 1 < chunk.length) {
+              const next = normalizeLine(chunk[jump + 1]);
+              if (/^degilse\s*\{$/.test(next)) {
+                elseData = findBlock(chunk, jump + 1);
+                jump = elseData.endIndex;
+              }
+            }
+
+            if (cond) runLines(thenData.block);
+            else if (elseData) runLines(elseData.block);
+
+            i = jump;
+            continue;
+          }
+
+          m = line.match(/^iken\s*\((.*)\)\s*\{$/);
+          if (m) {
+            const condExpr = m[1];
+            const whileData = findBlock(chunk, i);
+            let safety = 0;
+            while (true) {
+              const cond = toJsExpr(condExpr, env);
+              if (typeof cond !== 'boolean') throw new Error('Kosul mantiksal olmalidir.');
+              if (!cond) break;
+              runLines(whileData.block);
+              safety++;
+              if (safety > 10000) throw new Error('Cok fazla dongu calisti. Sonsuz dongu olabilir.');
+            }
+            i = whileData.endIndex;
+            continue;
+          }
+
+          if (line === '{' || line === '}') continue;
+          throw new Error('Anlasilmayan satir: ' + line);
+        }
+      }
+
+      runLines(lines);
+      return out;
+    }
+
+    function runCode() {
+      try {
+        const result = interpret(editor.value);
+        output.textContent = result.length ? result.join('\n') : 'Program calisti. Cikti yok.';
+        setStatus('Calistirma tamamlandi.');
+      } catch (err) {
+        output.textContent = 'HATA: ' + err.message;
+        setStatus('Hata bulundu.');
+      }
+    }
+
+    document.getElementById('sampleBtn').addEventListener('click', setSample);
+document.getElementById('helloBtn').addEventListener('click', setHelloSample);
+document.getElementById('calcBtn').addEventListener('click', setCalcSample);
+document.getElementById('fibBtn').addEventListener('click', setFibSample);
+document.getElementById('reportBtn').addEventListener('click', showReportInfo);
+    document.getElementById('runBtn').addEventListener('click', runCode);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+    document.getElementById('saveBtn').addEventListener('click', saveFile);
+    document.getElementById('openBtn').addEventListener('click', openFile);
+
+    setSample();
+  </script>
+</body>
+</html>

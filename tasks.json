@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run AnkaDil",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/AnkaDil.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb.exe",
+      "preLaunchTask": "build AnkaDil"
+    }
+  ]
+}
